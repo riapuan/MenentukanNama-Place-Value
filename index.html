@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Detective: Place Value Mission</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Poppins', sans-serif; background-color: #f0f4f8; }
+        .card { transition: all 0.3s ease; }
+        .nav-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .hidden-screen { display: none; }
+        .explanation-box { animation: slideIn 0.4s ease-out; }
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        input[type="radio"]:checked + span { background-color: #1e3a8a; color: white; border-color: #1e3a8a; }
+        .gender-female input[type="radio"]:checked + span { background-color: #be185d; border-color: #be185d; }
+        .viz-box { background: #ffffff; border: 2px solid #e2e8f0; border-radius: 16px; height: 180px; display: flex; align-items: center; justify-content: center; margin-bottom: 24px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+
+    <!-- LANGUAGE TOGGLE -->
+    <div class="fixed top-4 right-4 z-50">
+        <button onclick="toggleLanguage()" class="bg-white border-2 border-blue-900 px-4 py-2 rounded-full font-bold text-blue-900 hover:bg-blue-50 shadow-md flex items-center gap-2">
+            <span id="lang-text">ID / EN</span>
+        </button>
+    </div>
+
+    <!-- START SCREEN -->
+    <div id="start-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-8 border-b-8 border-blue-900">
+        <h1 id="ui-title" class="text-3xl font-bold text-blue-900 mb-2 text-center">Mission: Place Value</h1>
+        <p id="ui-welcome" class="text-gray-600 mb-8 text-center">Solve 30 mysteries of digits and values to become a Math Master!</p>
+        <div class="space-y-4 mb-8">
+            <div>
+                <label id="ui-label-name" class="block text-sm font-bold text-slate-700 mb-1">Detective Name</label>
+                <input type="text" id="input-name" placeholder="Enter your name..." class="w-full p-3 rounded-xl border-2 border-slate-200 focus:border-blue-900 transition-all">
+            </div>
+            <div>
+                <label id="ui-label-gender" class="block text-sm font-bold text-slate-700 mb-1">Gender</label>
+                <div class="flex gap-4">
+                    <label class="flex-1 cursor-pointer"><input type="radio" name="gender" value="Laki-laki" class="hidden" checked><span id="ui-male" class="block text-center p-3 rounded-xl border-2 border-slate-200 font-semibold text-slate-600">Male</span></label>
+                    <label class="flex-1 cursor-pointer gender-female"><input type="radio" name="gender" value="Perempuan" class="hidden"><span id="ui-female" class="block text-center p-3 rounded-xl border-2 border-slate-200 font-semibold text-slate-600">Female</span></label>
+                </div>
+            </div>
+        </div>
+        <button onclick="startGame()" id="ui-btn-start" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-colors">Start Mission</button>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="game-screen" class="max-w-3xl w-full bg-white rounded-3xl shadow-2xl overflow-hidden hidden-screen">
+        <div class="bg-blue-900 p-6 text-white flex justify-between items-center">
+            <div><span id="player-greeting" class="text-xs font-bold uppercase tracking-widest text-blue-300">DETECTIVE</span><h2 id="question-category" class="text-xl font-bold">Category</h2></div>
+            <div class="text-right"><span class="block text-xs opacity-75 text-emerald-300" id="ui-progress-label">LEVEL PROGRESS</span><span id="question-number" class="text-xl font-bold">1 / 30</span></div>
+        </div>
+        <div class="w-full h-2 bg-gray-200"><div id="progress" class="h-full bg-emerald-500 transition-all duration-500" style="width: 0%"></div></div>
+        <div class="p-8">
+            <div id="viz-area" class="viz-box">
+                <!-- SVG Injected here -->
+            </div>
+            <div id="retry-alert" class="hidden mb-4 p-3 bg-orange-100 text-orange-700 rounded-xl text-center font-bold text-sm">⚠️ <span id="ui-retry-text">Incorrect! 1 more chance.</span></div>
+            <div class="mb-6">
+                <p id="question-text" class="text-xl text-slate-800 font-bold leading-tight"></p>
+            </div>
+            <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6"></div>
+            <div id="pembahasan-container" class="hidden mb-6">
+                <div id="feedback-pill" class="inline-block px-4 py-1 rounded-full text-sm font-bold mb-2"></div>
+                <div class="explanation-box bg-slate-50 border-l-4 border-blue-500 p-4 rounded-r-xl">
+                    <h4 id="ui-analysis-label" class="font-bold text-blue-900 mb-1">🔍 Analysis:</h4>
+                    <p id="explanation-text" class="text-slate-600 text-sm leading-relaxed"></p>
+                </div>
+            </div>
+            <div class="flex justify-between items-center border-t pt-6">
+                <button id="prev-btn" onclick="goToPrev()" class="nav-btn px-6 py-2 rounded-xl border-2 border-slate-200 text-slate-600 font-bold hover:bg-slate-50 transition-all">Back</button>
+                <button id="next-btn" onclick="goToNext()" class="nav-btn px-6 py-2 rounded-xl bg-blue-900 text-white font-bold hover:bg-blue-800 transition-all">Next</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- RESULT SCREEN -->
+    <div id="result-screen" class="max-w-md w-full bg-white rounded-3xl shadow-2xl p-10 text-center hidden-screen">
+        <h2 id="ui-result-title" class="text-3xl font-bold text-blue-900 mb-4">Mission Complete!</h2>
+        <div class="bg-blue-50 rounded-2xl p-6 mb-8 flex justify-around items-center">
+            <div class="text-center">
+                <span id="ui-score-label" class="block text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">SCORE</span>
+                <div class="flex items-baseline justify-center gap-1">
+                    <span id="final-score" class="text-4xl font-black text-blue-900">0</span>
+                    <span class="text-lg font-bold text-blue-400">/</span>
+                    <span id="max-score" class="text-lg font-bold text-blue-400">3000</span>
+                </div>
+            </div>
+            <div class="h-12 w-px bg-blue-200"></div>
+            <div class="text-center">
+                <span id="ui-accuracy-label" class="block text-xs font-bold text-blue-800 uppercase tracking-widest mb-1">ACCURACY</span>
+                <span id="final-accuracy" class="text-4xl font-black text-blue-900">0%</span>
+            </div>
+        </div>
+        <p class="text-gray-600 mb-8" id="final-message">Well done!</p>
+        <button onclick="location.reload()" id="ui-btn-restart" class="w-full bg-blue-900 hover:bg-blue-800 text-white font-bold py-4 rounded-2xl shadow-lg transition-colors">Play Again</button>
+    </div>
+
+    <script>
+        let playerName = "";
+        let currentLang = 'en';
+        let attemptsCount = 0;
+        let userAnswers = [];
+        let currentQuestion = 0;
+        let wrongChoices = [];
+
+        const questions = [
+            // 1-10 EASY
+            { category: {en: "Place Value", id: "Nilai Tempat"}, 
+              text: {en: "In the number 4,512, which digit is in the Thousands place?", id: "Pada bilangan 4.512, angka manakah yang menempati nilai tempat Ribuan?"}, 
+              options: [{en: "4", id: "4"}, {en: "5", id: "5"}, {en: "1", id: "1"}, {en: "2", id: "2"}], correct: 0, 
+              viz: `<svg viewBox="0 0 200 80"><text x="100" y="45" font-size="40" text-anchor="middle" font-weight="bold" fill="#1e3a8a">4 . 5 1 2</text><path d="M 52 55 L 52 65" stroke="#ef4444" stroke-width="4"/><text x="52" y="75" font-size="10" text-anchor="middle" font-weight="bold" fill="#ef4444">HERE / DI SINI</text></svg>`,
+              pembahasan: {en: "The digit 4 is in the thousands position (fourth from the right).", id: "Angka 4 karena berada di posisi keempat dari kanan."} },
+            
+            { category: {en: "Digit Value", id: "Nilai Angka"}, 
+              text: {en: "What is the value of digit 5 in the number 1,560?", id: "Berapakah nilai angka 5 pada bilangan 1.560?"}, 
+              options: [{en: "5", id: "5"}, {en: "50", id: "50"}, {en: "500", id: "500"}, {en: "5,000", id: "5.000"}], correct: 2, 
+              viz: `<svg viewBox="0 0 200 80"><text x="100" y="45" font-size="40" text-anchor="middle" font-weight="bold" fill="#1e3a8a">1 . <tspan fill="#10b981">5</tspan> 6 0</text></svg>`,
+              pembahasan: {en: "Digit 5 is in the Hundreds place (5 x 100).", id: "500 karena angka 5 berada di posisi ratusan (5x100)."} },
+
+            { category: {en: "Place Value", id: "Nilai Tempat"}, 
+              text: {en: "Determine the digit in the Ones place in the number 9,876.", id: "Tentukan digit yang menempati posisi Satuan pada bilangan 9.876?"}, 
+              options: [{en: "9", id: "9"}, {en: "8", id: "8"}, {en: "7", id: "7"}, {en: "6", id: "6"}], correct: 3, 
+              viz: `<svg viewBox="0 0 200 80"><text x="100" y="45" font-size="40" text-anchor="middle" font-weight="bold" fill="#1e3a8a">9 . 8 7 6</text><circle cx="158" cy="35" r="20" fill="none" stroke="#f59e0b" stroke-width="3"/></svg>`,
+              pembahasan: {en: "The last digit on the right is the Ones position.", id: "Angka 6. Digit terakhir di sebelah kanan adalah satuan."} },
+
+            { category: {en: "Standard Form", id: "Bentuk Standar"}, 
+              text: {en: "Write the number symbol for 'Three Thousand'.", id: "Tuliskan lambang bilangan dari Tiga Ribu?"}, 
+              options: [{en: "30", id: "30"}, {en: "300", id: "300"}, {en: "3,000", id: "3.000"}, {en: "30,000", id: "30.000"}], correct: 2, 
+              viz: `<svg viewBox="0 0 200 80"><text x="100" y="45" font-size="28" text-anchor="middle" fill="#1e3a8a" font-weight="bold">3,000</text></svg>`,
+              pembahasan: {en: "Three Thousand is written as 3 followed by three zeros.", id: "Tiga ribu ditulis 3.000."} },
+
+            { category: {en: "Digit Value", id: "Nilai Angka"}, 
+              text: {en: "In the number 7,000, what is the value of digit 7?", id: "Pada angka 7.000, berapakah nilai dari digit 7?"}, 
+              options: [{en: "7", id: "7"}, {en: "70", id: "70"}, {en: "700", id: "700"}, {en: "7,000", id: "7.000"}], correct: 3, 
+              viz: `<svg viewBox="0 0 200 80"><text x="100" y="45" font-size="40" text-anchor="middle" font-weight="bold" fill="#1e3a8a">7 . 0 0 0</text></svg>`,
+              pembahasan: {en: "It is in the thousands house.", id: "7.000 karena berada di rumah ribuan."} },
+
+            { category: {en: "Place Value", id: "Nilai Tempat"}, 
+              text: {en: "What is the place value name for digit 0 in 2,045?", id: "Apa nama nilai tempat untuk angka 0 pada bilangan 2.045?"}, 
+              options: [{en: "Thousands", id: "Ribuan"}, {en: "Hundreds", id: "Ratusan"}, {en: "Tens", id: "Puluhan"}, {en: "Ones", id: "Satuan"}], correct: 1, 
+              pembahasan: {en: "Position is still Hundreds.", id: "Ratusan. Meskipun nilainya 0, posisinya tetap di rumah ratusan."} },
+
+            { category: {en: "Comparison", id: "Perbandingan"}, 
+              text: {en: "Which is greater: digit 2 in 20 or digit 2 in 2,000?", id: "Manakah yang lebih besar: angka 2 pada 20 atau angka 2 pada 2.000?"}, 
+              options: [{en: "2 in 20", id: "2 pada 20"}, {en: "2 in 2,000", id: "2 pada 2.000"}, {en: "Same", id: "Keduanya sama"}], correct: 1, 
+              pembahasan: {en: "2,000 is much larger than 20.", id: "Angka 2 pada 2.000. Karena nilainya 2.000, sedangkan pada 20 nilainya hanya 20."} },
+
+            { category: {en: "Digit Value", id: "Nilai Angka"}, 
+              text: {en: "What is the value of digit 8 in the number 8,100?", id: "Berapakah nilai angka 8 pada bilangan 8.100?"}, 
+              options: [{en: "80", id: "80"}, {en: "800", id: "800"}, {en: "8,000", id: "8.000"}, {en: "8", id: "8"}], correct: 2, 
+              pembahasan: {en: "Digit 8 is in the Thousands place.", id: "8.000 karena menempati posisi ribuan."} },
+
+            { category: {en: "Place Value", id: "Nilai Tempat"}, 
+              text: {en: "In the number 1,234, what position does digit 2 occupy?", id: "Dalam bilangan 1.234, angka 2 menempati posisi..."}, 
+              options: [{en: "Thousands", id: "Ribuan"}, {en: "Hundreds", id: "Ratusan"}, {en: "Tens", id: "Puluhan"}, {en: "Ones", id: "Satuan"}], correct: 1, 
+              pembahasan: {en: "Digit 2 is third from the right.", id: "Ratusan (Hundreds)."} },
+
+            { category: {en: "Standard Form", id: "Bentuk Standar"}, 
+              text: {en: "Standard form of: 5 thousands + 0 hundreds + 0 tens + 0 ones.", id: "Tuliskan bentuk standar dari: 5 ribuan + 0 ratusan + 0 puluhan + 0 satuan."}, 
+              options: [{en: "50", id: "50"}, {en: "500", id: "500"}, {en: "5,000", id: "5.000"}, {en: "50,000", id: "50.000"}], correct: 2, 
+              pembahasan: {en: "Result is 5,000.", id: "5.000."} },
+
+            // 11-20 MEDIUM
+            { category: {en: "Expansion", id: "Ekspansi"}, text: {en: "Expansion of 2,350?", id: "Bentuk ekspansi dari 2.350?"}, options: [{en: "2000+300+5", id: "2000+300+5"}, {en: "2000+300+50+0", id: "2000+300+50+0"}, {en: "200+30+5", id: "200+30+5"}], correct: 1, pembahasan: {en: "2,000 + 300 + 50 + 0.", id: "2.000 + 300 + 50 + 0."} },
+            { category: {en: "Expansion", id: "Ekspansi"}, text: {en: "4,710 = 4,000 + ... + 10 + 0", id: "Lengkapi: 4.710 = 4.000 + ... + 10 + 0"}, options: [{en: "7", id: "7"}, {en: "70", id: "70"}, {en: "700", id: "700"}], correct: 2, pembahasan: {en: "7 is in Hundreds place.", id: "700 menempati posisi ratusan."} },
+            { category: {en: "Difference", id: "Selisih"}, text: {en: "In 2,200, difference between first 2 and second 2?", id: "Pada 2.200, selisih nilai angka 2 pertama dan kedua?"}, options: [{en: "0", id: "0"}, {en: "1,800", id: "1.800"}, {en: "2,000", id: "2.000"}], correct: 1, pembahasan: {en: "2,000 - 200 = 1,800.", id: "1.800 (2.000 - 200)."} },
+            { category: {en: "Placeholder", id: "Penjaga Tempat"}, text: {en: "Why is 0 important in 1,050?", id: "Kenapa angka 0 di ratusan pada 1.050 penting?"}, options: [{en: "No value", id: "Tidak ada nilai"}, {en: "As Placeholder", id: "Penjaga Tempat"}, {en: "Decoration", id: "Hiasan"}], correct: 1, pembahasan: {en: "Without it, 1 becomes 150.", id: "Sebagai Placeholder. Tanpa itu, 1 bergeser ke ratusan (150)."} },
+            { category: {en: "Addition", id: "Penjumlahan"}, text: {en: "What is 6,000 + 400 + 9?", id: "Berapa hasil dari 6.000 + 400 + 9?"}, options: [{en: "6,409", id: "6.409"}, {en: "6,049", id: "6.049"}, {en: "6,490", id: "6.490"}], correct: 0, pembahasan: {en: "6,409.", id: "6.409."} },
+            { category: {en: "Mixed Units", id: "Campuran"}, text: {en: "3 thousands + 15 tens?", id: "3 ribuan + 15 puluhan?"}, options: [{en: "3,150", id: "3.150"}, {en: "3,015", id: "3.015"}, {en: "4,500", id: "4.500"}], correct: 0, pembahasan: {en: "3,000 + 150 = 3,150.", id: "3.000 + 150 = 3.150."} },
+            { category: {en: "Standard Form", id: "Bentuk Standar"}, text: {en: "Standard of 9,000 + 0 + 70 + 2", id: "Bentuk standar 9.000 + 0 + 70 + 2?"}, options: [{en: "9,702", id: "9.702"}, {en: "9,072", id: "9.072"}, {en: "972", id: "972"}], correct: 1, pembahasan: {en: "9,072.", id: "9.072."} },
+            { category: {en: "Expansion", id: "Ekspansi"}, text: {en: "Expansion for 1,340?", id: "Ekspansi untuk 1.340?"}, options: [{en: "1000+30+40", id: "1000+30+40"}, {en: "1000+300+40+0", id: "1000+300+40+0"}], correct: 1, pembahasan: {en: "B includes hundreds.", id: "b. Ratusannya harus 300."} },
+            { category: {en: "Standard Form", id: "Bentuk Standar"}, text: {en: "5 in Thousands, 5 in Ones. Rest are 0.", id: "5 di ribuan, 5 di satuan. Ratusan/puluhan 0."}, options: [{en: "55", id: "55"}, {en: "505", id: "505"}, {en: "5,005", id: "5.005"}], correct: 2, pembahasan: {en: "5,005.", id: "5.005."} },
+            { category: {en: "Money", id: "Uang"}, text: {en: "2 thousand-notes + 3 hundred-coins?", id: "2 lembar ribuan + 3 keping ratusan?"}, options: [{en: "2,300", id: "2.300"}, {en: "2,030", id: "2.030"}, {en: "2,003", id: "2.003"}], correct: 0, pembahasan: {en: "2,000 + 300 = 2,300.", id: "2.300."} },
+
+            // 21-30 HARD
+            { category: {en: "Swap Digit", id: "Tukar Angka"}, text: {en: "Swap 1 and 4 in 1,542. Does value increase?", id: "Tukar 1 dan 4 di 1.542. Apakah nilainya bertambah?"}, options: [{en: "Increase by 2,970", id: "Bertambah 2.970"}, {en: "Decrease by 2,970", id: "Berkurang 2.970"}], correct: 0, pembahasan: {en: "4,512 - 1,542 = 2,970.", id: "Bertambah 2.970 (4.512 - 1.542)."} },
+            { category: {en: "Largest Number", id: "Angka Terbesar"}, text: {en: "Use 2, 0, 8, 5. Make 8 the largest value.", id: "Gunakan 2, 0, 8, 5. Buat angka 8 jadi nilai terbesar."}, options: [{en: "8,520", id: "8.520"}, {en: "5,820", id: "5.820"}, {en: "8,052", id: "8.052"}], correct: 0, pembahasan: {en: "Put 8 in Thousands place.", id: "8.520. 8 harus di ribuan."} },
+            { category: {en: "Combination", id: "Kombinasi"}, text: {en: "To pay 3,450, you need...", id: "Bayar 3.450, butuh kombinasi..."}, options: [{en: "3 th, 4 h, 5 t", id: "3 rib, 4 rat, 5 pul"}, {en: "3 rib, 5 rat, 4 pul", id: "3 rib, 5 rat, 4 pul"}], correct: 0, pembahasan: {en: "3x1000, 4x100, 5x10.", id: "3 ribuan, 4 ratusan, 5 puluhan."} },
+            { category: {en: "Zero Analysis", id: "Analisis Nol"}, text: {en: "Why is 2,030 not 23?", id: "Kenapa 2.030 tidak boleh ditulis 23?"}, options: [{en: "Wrong digit", id: "Digit salah"}, {en: "Placeholder 0", id: "0 sebagai penjaga tempat"}], correct: 1, pembahasan: {en: "Zero keeps the rank.", id: "Karena 0 menjaga nilai ribuan."} },
+            { category: {en: "Riddle", id: "Teka-teki"}, text: {en: "Thousands 4,000, Tens 20, others 0. Who?", id: "Ribuan 4.000, Puluhan 20, sisanya 0. Siapa aku?"}, options: [{en: "4,200", id: "4.200"}, {en: "4,020", id: "4.020"}, {en: "4,002", id: "4.002"}], correct: 1, pembahasan: {en: "4,020.", id: "4.020."} },
+            { category: {en: "Money Combination", id: "Kombinasi Uang"}, text: {en: "2 thousands, 5 hundreds, 1 fifty. Total?", id: "2 ribuan, 5 ratusan, 1 lima-puluhan. Total?"}, options: [{en: "2,550", id: "2.550"}, {en: "2,055", id: "2.055"}], correct: 0, pembahasan: {en: "2,000+500+50.", id: "2.550."} },
+            { category: {en: "Scale", id: "Skala"}, text: {en: "5 in 5,000 vs 5 in 500. Multiplier?", id: "5 pada 5.000 dibanding 5 pada 500. Berapa kali lipat?"}, options: [{en: "2x", id: "2x"}, {en: "10x", id: "10x"}, {en: "100x", id: "100x"}], correct: 1, pembahasan: {en: "Left shift = x10.", id: "10 kali lipat."} },
+            { category: {en: "Smallest Value", id: "Nilai Terkecil"}, text: {en: "Make 7 the smallest in 4, 7, 1, 0 (must be 4-digit).", id: "Buat 7 jadi nilai terkecil dari 4, 7, 1, 0 (harus 4 digit)."}, options: [{en: "7,410", id: "7.410"}, {en: "1,047", id: "1.047"}], correct: 1, pembahasan: {en: "Put 7 in ones place.", id: "1.047. 7 di satuan."} },
+            { category: {en: "Story Problem", id: "Soal Cerita"}, text: {en: "Mom gives 2,500. Dad gives 1,000. Total in expansion?", id: "Ibu beri 2.500. Ayah beri 1.000. Total dalam ekspansi?"}, options: [{en: "3000+500", id: "3000+500"}, {en: "2000+500+1000", id: "2000+500+1000"}], correct: 0, pembahasan: {en: "3,500 = 3,000+500.", id: "3.500."} },
+            { category: {en: "Expansion Logic", id: "Logika Ekspansi"}, text: {en: "Is 2,000+300+5+6 = 2,356?", id: "Apakah 2.000+300+5+6 = 2.356?"}, options: [{en: "Yes", id: "Ya"}, {en: "No, it's 2,311", id: "Bukan, itu 2.311"}], correct: 1, pembahasan: {en: "5 and 6 are units.", id: "Salah, 5 diletakkan di satuan bukan puluhan."} }
+        ];
+
+        const uiStrings = {
+            en: { title: "Mission: Place Value", welcome: "Solve 30 mysteries to become a math master!", labelName: "Detective Name", labelGender: "Gender", male: "Male", female: "Female", btnStart: "Start Mission", greeting: "DETECTIVE", retry: "Incorrect! 1 more chance.", analysis: "🔍 Analysis:", back: "Back", next: "Next", finish: "Finish", resultTitle: "Mission Complete!", btnRestart: "Retry", score: "Score", accuracy: "Accuracy", finalMsg: "Incredible, {name}! You are a Place Value Master.", progress: "LEVEL PROGRESS" },
+            id: { title: "Misi: Nilai Tempat", welcome: "Pecahkan 30 misteri untuk jadi master matematika!", labelName: "Nama Detektif", labelGender: "Gender", male: "Laki-laki", female: "Perempuan", btnStart: "Mulai Misi", greeting: "DETEKTIF", retry: "Salah! 1 kesempatan lagi.", analysis: "🔍 Analisis:", back: "Kembali", next: "Lanjut", finish: "Selesai", resultTitle: "Misi Selesai!", btnRestart: "Ulangi", score: "Skor", accuracy: "Akurasi", finalMsg: "Luar biasa, {name}! Kamu adalah Master Nilai Tempat.", progress: "PROGRES LEVEL" }
+        };
+
+        function toggleLanguage() {
+            currentLang = currentLang === 'en' ? 'id' : 'en';
+            updateUI();
+            if (document.getElementById('game-screen').offsetParent !== null) renderQuestion();
+        }
+
+        function updateUI() {
+            const s = uiStrings[currentLang];
+            document.getElementById('ui-title').innerText = s.title;
+            document.getElementById('ui-welcome').innerText = s.welcome;
+            document.getElementById('ui-label-name').innerText = s.labelName;
+            document.getElementById('ui-label-gender').innerText = s.labelGender;
+            document.getElementById('ui-male').innerText = s.male;
+            document.getElementById('ui-female').innerText = s.female;
+            document.getElementById('ui-btn-start').innerText = s.btnStart;
+            document.getElementById('ui-retry-text').innerText = s.retry;
+            document.getElementById('ui-analysis-label').innerText = s.analysis;
+            document.getElementById('ui-result-title').innerText = s.resultTitle;
+            document.getElementById('ui-btn-restart').innerText = s.btnRestart;
+            document.getElementById('ui-score-label').innerText = s.score;
+            document.getElementById('ui-accuracy-label').innerText = s.accuracy;
+            document.getElementById('ui-progress-label').innerText = s.progress;
+            document.getElementById('prev-btn').innerText = s.back;
+            if (playerName) document.getElementById('player-greeting').innerText = `${s.greeting} ${playerName.toUpperCase()}`;
+        }
+
+        function startGame() {
+            playerName = document.getElementById('input-name').value.trim() || "Detective";
+            document.getElementById('start-screen').classList.add('hidden-screen');
+            document.getElementById('game-screen').classList.remove('hidden-screen');
+            updateUI();
+            renderQuestion();
+        }
+
+        function renderQuestion() {
+            const q = questions[currentQuestion];
+            const s = uiStrings[currentLang];
+            document.getElementById('question-category').innerText = q.category[currentLang];
+            document.getElementById('question-text').innerText = q.text[currentLang];
+            document.getElementById('question-number').innerText = `${currentQuestion + 1} / ${questions.length}`;
+            document.getElementById('viz-area').innerHTML = q.viz || '<span class="text-slate-300">Analysis Required</span>';
+            
+            const optionsGrid = document.getElementById('options-grid');
+            optionsGrid.innerHTML = '';
+            const ansState = userAnswers[currentQuestion];
+
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "card bg-white border-2 border-slate-200 p-4 rounded-xl text-left font-semibold transition-all";
+                if (ansState !== undefined) {
+                    btn.disabled = true;
+                    if (idx === q.correct) btn.classList.add('bg-emerald-50', 'border-emerald-500', 'text-emerald-700');
+                    else if (idx === ansState.choiceIndex && !ansState.correct) btn.classList.add('bg-red-50', 'border-red-500', 'text-red-700');
+                } else {
+                    if (wrongChoices.includes(idx)) { btn.disabled = true; btn.classList.add('bg-red-50', 'opacity-60'); }
+                    else { btn.classList.add('hover:border-blue-500', 'hover:bg-blue-50'); btn.onclick = () => checkAnswer(idx); }
+                }
+                btn.innerHTML = `<span>${opt[currentLang]}</span>`;
+                optionsGrid.appendChild(btn);
+            });
+
+            const container = document.getElementById('pembahasan-container');
+            const alertBox = document.getElementById('retry-alert');
+            if (ansState) {
+                container.classList.remove('hidden');
+                alertBox.classList.add('hidden');
+                const pill = document.getElementById('feedback-pill');
+                pill.innerText = ansState.correct ? (currentLang === 'en' ? "CORRECT!" : "BERHASIL!") : (currentLang === 'en' ? "INACCURATE" : "KURANG AKURAT");
+                pill.className = `inline-block px-4 py-1 rounded-full text-xs font-bold mb-2 ${ansState.correct ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'}`;
+                document.getElementById('explanation-text').innerText = q.pembahasan[currentLang];
+            } else {
+                container.classList.add('hidden');
+                attemptsCount === 1 ? alertBox.classList.remove('hidden') : alertBox.classList.add('hidden');
+            }
+            document.getElementById('prev-btn').disabled = currentQuestion === 0;
+            document.getElementById('next-btn').innerText = currentQuestion === questions.length - 1 ? s.finish : s.next;
+            document.getElementById('progress').style.width = ((currentQuestion + 1) / questions.length * 100) + '%';
+        }
+
+        function checkAnswer(idx) {
+            const q = questions[currentQuestion];
+            if (idx === q.correct) {
+                userAnswers[currentQuestion] = { choiceIndex: idx, correct: true, attempts: attemptsCount + 1 };
+                attemptsCount = 0; wrongChoices = []; renderQuestion();
+            } else {
+                if (attemptsCount === 0) { attemptsCount++; wrongChoices.push(idx); renderQuestion(); }
+                else { userAnswers[currentQuestion] = { choiceIndex: idx, correct: false, attempts: 2 }; attemptsCount = 0; wrongChoices = []; renderQuestion(); }
+            }
+        }
+
+        function goToNext() {
+            if (userAnswers[currentQuestion] === undefined) return;
+            if (currentQuestion < questions.length - 1) { currentQuestion++; attemptsCount = 0; wrongChoices = []; renderQuestion(); }
+            else showResult();
+        }
+
+        function goToPrev() { if (currentQuestion > 0) { currentQuestion--; attemptsCount = 0; wrongChoices = []; renderQuestion(); } }
+
+        function showResult() {
+            document.getElementById('game-screen').classList.add('hidden-screen');
+            document.getElementById('result-screen').classList.remove('hidden-screen');
+            let score = 0, correct = 0;
+            userAnswers.forEach(a => { if (a && a.correct) { correct++; score += a.attempts === 1 ? 100 : 50; } });
+            
+            const maxScore = questions.length * 100;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('max-score').innerText = maxScore;
+            document.getElementById('final-accuracy').innerText = Math.round((correct / questions.length) * 100) + '%';
+            document.getElementById('final-message').innerText = uiStrings[currentLang].finalMsg.replace("{name}", playerName);
+        }
+        updateUI();
+    </script>
+</body>
+</html>
